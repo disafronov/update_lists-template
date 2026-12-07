@@ -1,3 +1,9 @@
+## [1.0.21](https://github.com/disafronov/update_lists-template/compare/v1.0.20...v1.0.21) (2026-12-07)
+
+### Code Refactoring
+
+* sync from disafronov/semantic-basic-template v4.0.5 ([1c93cef](https://github.com/disafronov/update_lists-template/commit/1c93cef33b59b146bf44e2e11870ae09a65c7266))
+
 ## [1.0.20](https://github.com/disafronov/update_lists-template/compare/v1.0.19...v1.0.20) (2026-11-23)
 
 ### Code Refactoring
