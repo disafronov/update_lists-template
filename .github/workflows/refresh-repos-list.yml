@@ -70,11 +70,11 @@ jobs:
       - name: Build repos.list for target repository
         env:
           GH_TOKEN: ${{ secrets.REPO_UPDATE_TOKEN }}
+          TARGET_REPO: ${{ matrix.pattern.repo }}
+          PATTERN: ${{ matrix.pattern.pattern }}
         shell: sh
         run: |
           set -eu
-          TARGET_REPO="${{ matrix.pattern.repo }}"
-          PATTERN="${{ matrix.pattern.pattern }}"
 
           tmp="$(mktemp)"; : > "$tmp"
 
