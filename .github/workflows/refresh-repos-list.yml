@@ -49,12 +49,12 @@ jobs:
           fi
 
           # validate format and build JSON array
-          while IFS=':' read -r repo pattern; do
+          while IFS=':' read -r repo pattern exclude; do
             if [ -z "$repo" ] || [ -z "$pattern" ]; then
-              echo "Invalid pattern format: expected 'repo:pattern', got '$repo:$pattern'" >&2
+              echo "Invalid pattern format: expected 'repo:pattern[:exclude]', got '$repo:$pattern:$exclude'" >&2
               exit 1
             fi
-            echo "{\"repo\":\"$repo\",\"pattern\":\"$pattern\"}"
+            jq -cn --arg repo "$repo" --arg pattern "$pattern" --arg exclude "$exclude" '{repo: $repo, pattern: $pattern, exclude: $exclude}'
           done < "$tmp" | jq -c -s . > patterns_matrix.json
 
           echo "patterns_matrix=$(cat patterns_matrix.json)" >> "$GITHUB_OUTPUT"
@@ -72,6 +72,7 @@ jobs:
           GH_TOKEN: ${{ secrets.REPO_UPDATE_TOKEN }}
           TARGET_REPO: ${{ matrix.pattern.repo }}
           PATTERN: ${{ matrix.pattern.pattern }}
+          EXCLUDE_PATTERN: ${{ matrix.pattern.exclude }}
         shell: sh
         run: |
           set -eu
@@ -84,8 +85,13 @@ jobs:
             --jq '.[] | select(.fork==false and .archived==false) | .full_name' \
             >> "$tmp"
 
-          # Filter by pattern, sort unique
-          grep -E "${PATTERN}" "$tmp" | sort -u > repos.list
+          # Filter by inclusion and optional exclusion, preserving grep errors.
+          grep -E "${PATTERN}" "$tmp" > repos.list || { status=$?; [ "$status" -eq 1 ] || exit "$status"; }
+          if [ -n "$EXCLUDE_PATTERN" ]; then
+            grep -vE "$EXCLUDE_PATTERN" repos.list > "$tmp" || { status=$?; [ "$status" -eq 1 ] || exit "$status"; }
+            cp "$tmp" repos.list
+          fi
+          sort -u -o repos.list repos.list
 
           # Check if repos.list is empty
           if [ "$(wc -l < repos.list)" -eq 0 ]; then
@@ -119,6 +125,7 @@ jobs:
             Automated refresh of repos.list
             
             Pattern: `${{ matrix.pattern.pattern }}`
+            Exclude pattern: `${{ matrix.pattern.exclude }}`
             
             This PR was created automatically by the updater-repo_lists workflow.
           add-paths: |
