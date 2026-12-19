@@ -19,13 +19,15 @@ This tool automatically updates `repos.list` files in target repositories based 
 
 Each line defines a target repository and pattern in format:
 ```
-target-repo:regex-pattern
+target-repo:regex-pattern[:exclude-pattern]
 ```
+
+The optional third field excludes matching repositories after inclusion. Both patterns use POSIX extended regular expressions (`grep -E`). Omitting the third field or leaving it empty preserves existing behavior. A colon separates fields; literal colons in inclusion patterns are not supported by the extended format. Invalid patterns or an empty final list fail the refresh.
 
 Example:
 ```
-disafronov/ansible_project-template_sync:^disafronov/ansible_project-
-disafronov/ansible_role-template_sync:^disafronov/ansible_role-
+disafronov/template_sync-ansible_project:^disafronov/ansible_project-:^disafronov/ansible_project-template$
+disafronov/template_sync-ansible_role:^disafronov/ansible_role-:^disafronov/ansible_role-template$
 ```
 
 ### Required secrets
